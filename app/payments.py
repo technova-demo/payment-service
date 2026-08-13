@@ -28,3 +28,13 @@ def get_payment(database: Database, payment_id: str) -> Payment:
     if document is None:
         raise PaymentNotFound(payment_id)
     return Payment.model_validate({"id": document.pop("_id"), **document})
+
+
+def mark_captured(database: Database, payment_id: str) -> Payment:
+    result = database.payments.update_one(
+        {"_id": payment_id},
+        {"$set": {"status": PaymentStatus.CAPTURED, "captured_at": datetime.now(UTC)}},
+    )
+    if result.matched_count == 0:
+        raise PaymentNotFound(payment_id)
+    return get_payment(database, payment_id)

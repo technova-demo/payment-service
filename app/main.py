@@ -5,7 +5,7 @@ from pymongo.database import Database
 
 from app import payments
 from app.mongo import get_database
-from app.schemas import Payment, PaymentRequest
+from app.schemas import Payment, PaymentRequest, ProviderCallback
 
 app = FastAPI(title="Payment Service")
 
@@ -21,5 +21,13 @@ def create_payment(request: PaymentRequest, database: DatabaseDependency) -> Pay
 def read_payment(payment_id: str, database: DatabaseDependency) -> Payment:
     try:
         return payments.get_payment(database, payment_id)
+    except payments.PaymentNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Payment not found") from None
+
+
+@app.post("/provider/callbacks", status_code=status.HTTP_204_NO_CONTENT)
+def receive_provider_callback(callback: ProviderCallback, database: DatabaseDependency) -> None:
+    try:
+        payments.mark_captured(database, callback.payment_id)
     except payments.PaymentNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Payment not found") from None
