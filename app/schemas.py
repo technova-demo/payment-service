@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 class PaymentStatus(StrEnum):
     AUTHORIZED = "authorized"
     CAPTURED = "captured"
+    PARTIALLY_REFUNDED = "partially_refunded"
+    REFUNDED = "refunded"
 
 
 class PaymentRequest(BaseModel):
@@ -23,8 +25,22 @@ class Payment(BaseModel):
     amount: int
     currency: str
     status: PaymentStatus
+    refunded_amount: int = 0
     created_at: datetime
     captured_at: datetime | None = None
+
+
+class RefundRequest(BaseModel):
+    amount: int = Field(gt=0)
+    reason: str = ""
+
+
+class Refund(BaseModel):
+    id: str
+    payment_id: str
+    amount: int
+    reason: str
+    created_at: datetime
 
 
 class ProviderCallback(BaseModel):
