@@ -7,9 +7,21 @@ Records card payments for the TechNova web shop.
 
 ## Run it
 
+With Docker:
+
+```bash
+docker compose up --build
+```
+
+Without Docker, start a MongoDB server and name it in `MONGO_URL`, then:
+
 ```bash
 uv sync
 uv run uvicorn app.main:app --reload
 ```
 
-The service needs a MongoDB server, which `MONGO_URL` names; see `app/config.py`.
+## Test it
+
+```bash
+uv run pytest
+```
