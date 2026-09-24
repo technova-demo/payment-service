@@ -48,3 +48,13 @@ class ProviderCallback(BaseModel):
 
     event: Literal["payment.captured"]
     payment_id: str
+
+
+class SettlementLine(BaseModel):
+    """The payments captured on one day in one currency."""
+
+    currency: str
+    payments: int
+    captured: int
+    refunded: int
+    net: int

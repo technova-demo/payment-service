@@ -1,11 +1,19 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from pymongo.database import Database
 
-from app import payments
+from app import payments, reports
 from app.mongo import get_database
-from app.schemas import Payment, PaymentRequest, ProviderCallback, Refund, RefundRequest
+from app.schemas import (
+    Payment,
+    PaymentRequest,
+    ProviderCallback,
+    Refund,
+    RefundRequest,
+    SettlementLine,
+)
 
 app = FastAPI(title="Payment Service")
 
@@ -41,3 +49,8 @@ def receive_provider_callback(callback: ProviderCallback, database: DatabaseDepe
         payments.mark_captured(database, callback.payment_id)
     except payments.PaymentNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Payment not found") from None
+
+
+@app.get("/reports/settlement")
+def read_settlement_report(day: date, database: DatabaseDependency) -> list[SettlementLine]:
+    return reports.build_settlement_report(database, day)
