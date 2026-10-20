@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PaymentStatus(StrEnum):
@@ -13,13 +13,15 @@ class PaymentStatus(StrEnum):
 
 
 class PaymentRequest(BaseModel):
-    order_id: str = Field(min_length=1)
+    order_id: str = Field(min_length=1, max_length=64)
     # Amounts are in paise, so they are whole numbers and never need rounding.
     amount: int = Field(gt=0)
     currency: str = Field(default="INR", pattern="^[A-Z]{3}$")
 
 
 class Payment(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     order_id: str
     amount: int
@@ -32,10 +34,12 @@ class Payment(BaseModel):
 
 class RefundRequest(BaseModel):
     amount: int = Field(gt=0)
-    reason: str = ""
+    reason: str = Field(default="", max_length=200)
 
 
 class Refund(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     payment_id: str
     amount: int
