@@ -4,9 +4,26 @@ services:
     ports:
       - "8000:8000"
     environment:
+      DATABASE_URL: postgresql+psycopg://payments:payments@postgres:5432/payments
       MONGO_URL: mongodb://mongo:27017
     depends_on:
-      - mongo
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments
+      POSTGRES_DB: payments
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments"]
+      interval: 5s
+      retries: 10
 
   mongo:
     image: mongo:7
@@ -14,4 +31,5 @@ services:
       - mongo-data:/data/db
 
 volumes:
+  postgres-data:
   mongo-data:
