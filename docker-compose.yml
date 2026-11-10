@@ -5,12 +5,9 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+psycopg://payments:payments@postgres:5432/payments
-      MONGO_URL: mongodb://mongo:27017
     depends_on:
       postgres:
         condition: service_healthy
-      mongo:
-        condition: service_started
 
   postgres:
     image: postgres:16
@@ -25,11 +22,5 @@ services:
       interval: 5s
       retries: 10
 
-  mongo:
-    image: mongo:7
-    volumes:
-      - mongo-data:/data/db
-
 volumes:
   postgres-data:
-  mongo-data:

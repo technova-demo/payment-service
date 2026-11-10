@@ -33,14 +33,17 @@ With Docker:
 docker compose up --build
 ```
 
-Without Docker, start a MongoDB server and name it in `MONGO_URL`, then:
+Without Docker, start PostgreSQL 16 and name it in `DATABASE_URL` (see `.env.example`), then:
 
 ```bash
 uv sync
+uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
 ## Test it
+
+The tests use SQLite in memory, so they need no database server.
 
 ```bash
 uv run pytest
