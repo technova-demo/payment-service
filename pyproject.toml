@@ -1,6 +1,6 @@
 [project]
 name = "payment-service"
-version = "0.1.0"
+version = "1.0.0"
 description = "Records card payments for the TechNova web shop"
 requires-python = ">=3.12"
 dependencies = [
