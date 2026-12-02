@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app import payments, reports
@@ -21,8 +21,12 @@ SessionDependency = Annotated[Session, Depends(get_session)]
 
 
 @app.post("/payments", status_code=status.HTTP_201_CREATED)
-def create_payment(request: PaymentRequest, session: SessionDependency) -> Payment:
-    return payments.create_payment(session, request)
+def create_payment(
+    request: PaymentRequest,
+    session: SessionDependency,
+    idempotency_key: Annotated[str | None, Header(max_length=64)] = None,
+) -> Payment:
+    return payments.create_payment(session, request, idempotency_key)
 
 
 @app.get("/payments/{payment_id}")

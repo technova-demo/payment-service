@@ -18,7 +18,15 @@ class RefundNotAllowed(Exception):
     pass
 
 
-def create_payment(session: Session, request: PaymentRequest) -> Payment:
+def create_payment(
+    session: Session, request: PaymentRequest, idempotency_key: str | None = None
+) -> Payment:
+    # The web shop repeats a checkout with the same key when its first request timed out.
+    if idempotency_key is not None:
+        query = select(PaymentRow).where(PaymentRow.idempotency_key == idempotency_key)
+        existing = session.scalars(query).one_or_none()
+        if existing is not None:
+            return Payment.model_validate(existing)
     row = PaymentRow(
         id=str(uuid4()),
         order_id=request.order_id,
@@ -27,6 +35,7 @@ def create_payment(session: Session, request: PaymentRequest) -> Payment:
         status=PaymentStatus.AUTHORIZED,
         refunded_amount=0,
         created_at=datetime.now(UTC),
+        idempotency_key=idempotency_key,
     )
     session.add(row)
     session.commit()

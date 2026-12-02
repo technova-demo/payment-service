@@ -19,6 +19,7 @@ class PaymentRow(Base):
     refunded_amount: Mapped[int] = mapped_column(BigInteger)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     captured_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), unique=True, index=True)
 
 
 class RefundRow(Base):
