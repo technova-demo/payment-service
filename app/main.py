@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app import payments, reports
+from app import callbacks, payments, reports
 from app.database import get_session
 from app.schemas import (
     Payment,
@@ -50,7 +50,7 @@ def refund_payment(payment_id: str, request: RefundRequest, session: SessionDepe
 @app.post("/provider/callbacks", status_code=status.HTTP_204_NO_CONTENT)
 def receive_provider_callback(callback: ProviderCallback, session: SessionDependency) -> None:
     try:
-        payments.mark_captured(session, callback.payment_id)
+        callbacks.apply_callback(session, callback)
     except payments.PaymentNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Payment not found") from None
 
